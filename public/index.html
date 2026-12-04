@@ -1,224 +1,244 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smart Conveyor QC Dashboard</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/style.css">
-</head>
-<body class="bg-slate-900 text-slate-100 min-h-screen px-4 py-6 sm:px-6 sm:py-10">
-  <div class="max-w-5xl mx-auto space-y-6 sm:space-y-8">
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-b border-slate-700/70 pb-5">
-      <div>
-        <p class="text-xs font-semibold uppercase tracking-[.22em] text-sky-400 mb-2">Industrial quality control</p>
-        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">Smart Conveyor <span class="text-sky-400">QC</span></h1>
-        <p class="text-sm text-slate-400 mt-2">Prefix Topik: <code class="rounded-md border border-slate-700 bg-slate-900/80 px-2 py-1 text-sky-300">conveyortesst</code></p>
-      </div>
-      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 shadow-lg">
-        <div class="flex items-center gap-2">
-          <span id="connDot" class="connection-dot h-2.5 w-2.5 rounded-full bg-amber-500"></span>
-          <span id="connText" class="text-xs sm:text-sm text-slate-300">Menghubungkan SSE...</span>
-        </div>
-        <span class="hidden sm:block h-5 w-px bg-slate-700"></span>
-        <div class="flex items-center gap-2">
-          <span id="espMqttDot" class="connection-dot h-2.5 w-2.5 rounded-full bg-amber-500"></span>
-          <span id="espMqttText" class="text-xs sm:text-sm text-slate-300">ESP MQTT: Mengecek...</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Panel Kontrol Conveyor -->
-    <div class="dashboard-panel rounded-2xl p-5 sm:p-7 border border-slate-700/80">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Conveyor QC Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/script/script.js" defer></script>
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body
+    class="bg-slate-900 text-slate-100 min-h-screen px-4 py-6 sm:px-6 sm:py-10"
+  >
+    <div class="max-w-5xl mx-auto space-y-6 sm:space-y-8">
+      <!-- Header -->
+      <div
+        class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-b border-slate-700/70 pb-5"
+      >
         <div>
-          <p class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Pengoperasian</p>
-          <h2 class="text-xl font-semibold text-white">Kontrol Penggerak Conveyor</h2>
-          <p class="text-sm text-slate-400 mt-2">Status ESP32 saat ini: <span id="statusBadge" class="font-bold uppercase text-amber-400">-</span></p>
+          <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+            Smart Conveyor <span class="text-sky-400">QC</span>
+          </h1>
+          <p class="text-sm text-slate-400 mt-2">
+            Prefix Topik:
+            <code
+              class="rounded-md border border-slate-700 bg-slate-900/80 px-2 py-1 text-sky-300"
+              >conveyortesst</code
+            >
+          </p>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <button onclick="sendControl('on')" class="control-button px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[.98] font-semibold transition">
-            START (ON)
-          </button>
-          <button onclick="sendControl('off')" class="control-button px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[.98] font-semibold transition">
-            STOP (OFF)
-          </button>
+        <div
+          class="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 shadow-lg"
+        >
+          <div class="flex items-center gap-2">
+            <span
+              id="connDot"
+              class="connection-dot h-2.5 w-2.5 rounded-full bg-amber-500"
+            ></span>
+            <span id="connText" class="text-xs sm:text-sm text-slate-300"
+              >Menghubungkan SSE...</span
+            >
+          </div>
+          <span class="hidden sm:block h-5 w-px bg-slate-700"></span>
+          <div class="flex items-center gap-2">
+            <span
+              id="espMqttDot"
+              class="connection-dot h-2.5 w-2.5 rounded-full bg-amber-500"
+            ></span>
+            <span id="espMqttText" class="text-xs sm:text-sm text-slate-300"
+              >ESP MQTT: Mengecek...</span
+            >
+          </div>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-slate-700/70 pt-4 text-sm text-slate-400">
-        <span class="text-slate-500">Kecepatan stepper</span>
-        <span class="font-mono font-semibold text-sky-300">800 langkah/detik</span>
-        <span class="rounded-full border border-slate-700 bg-slate-900/70 px-2 py-0.5 text-[10px] uppercase tracking-wider text-slate-500">Tetap</span>
+      <!-- Panel Kontrol Conveyor -->
+      <div
+        class="dashboard-panel rounded-2xl p-5 sm:p-7 border border-slate-700/80"
+      >
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6"
+        >
+          <div>
+            <p
+              class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1"
+            >
+              Pengoperasian
+            </p>
+            <h2 class="text-xl font-semibold text-white">
+              Kontrol Penggerak Conveyor
+            </h2>
+            <p class="text-sm text-slate-400 mt-2">
+              Status ESP32 saat ini:
+              <span id="statusBadge" class="font-bold uppercase text-amber-400"
+                >-</span
+              >
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button
+              onclick="sendControl('on')"
+              class="control-button px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[.98] font-semibold transition"
+            >
+              START (ON)
+            </button>
+            <button
+              onclick="sendControl('off')"
+              class="control-button px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[.98] font-semibold transition"
+            >
+              STOP (OFF)
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-slate-700/70 pt-4 text-sm text-slate-400"
+        >
+          <span class="text-slate-500">Kecepatan stepper</span>
+          <span class="font-mono font-semibold text-sky-300"
+            >800 langkah/detik</span
+          >
+          <span
+            class="rounded-full border border-slate-700 bg-slate-900/70 px-2 py-0.5 text-[10px] uppercase tracking-wider text-slate-500"
+            >Tetap</span
+          >
+        </div>
+      </div>
+
+      <!-- Statistik Barang -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div
+          class="metric-card text-sky-400 p-5 sm:p-6 rounded-2xl border border-slate-700/80"
+        >
+          <p
+            class="text-xs font-semibold uppercase tracking-wider text-slate-400"
+          >
+            Total Masuk
+          </p>
+          <p
+            id="valMasuk"
+            class="text-4xl font-bold tracking-tight text-white mt-3 tabular-nums"
+          >
+            0
+          </p>
+          <p class="text-xs text-slate-500 mt-2">Unit terdeteksi</p>
+        </div>
+        <div
+          class="metric-card text-emerald-400 p-5 sm:p-6 rounded-2xl border border-emerald-800/60"
+        >
+          <p
+            class="text-xs font-semibold uppercase tracking-wider text-emerald-400/80"
+          >
+            Lolos QC (Normal)
+          </p>
+          <p
+            id="valNormal"
+            class="text-4xl font-bold tracking-tight text-emerald-300 mt-3 tabular-nums"
+          >
+            0
+          </p>
+          <p class="text-xs text-slate-500 mt-2">Produk sesuai standar</p>
+        </div>
+        <div
+          class="metric-card text-rose-400 p-5 sm:p-6 rounded-2xl border border-rose-800/60"
+        >
+          <p
+            class="text-xs font-semibold uppercase tracking-wider text-rose-400/80"
+          >
+            Gagal QC (Reject)
+          </p>
+          <p
+            id="valReject"
+            class="text-4xl font-bold tracking-tight text-rose-300 mt-3 tabular-nums"
+          >
+            0
+          </p>
+          <p class="text-xs text-slate-500 mt-2">Produk di luar standar</p>
+        </div>
+      </div>
+
+      <!-- Detail Pembacaan Sensor Terakhir -->
+      <div
+        class="dashboard-panel rounded-2xl p-5 sm:p-7 border border-slate-700/80"
+      >
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <div>
+            <p
+              class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1"
+            >
+              Pembacaan real-time
+            </p>
+            <h2 class="text-xl font-semibold text-white">
+              Telemetri Barang Terakhir
+            </h2>
+          </div>
+          <span
+            class="hidden sm:inline-flex items-center gap-2 rounded-full border border-sky-900/70 bg-sky-950/50 px-3 py-1.5 text-xs text-sky-300"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span> Sensor
+          </span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+          <div class="sensor-card p-5 rounded-xl">
+            <p class="text-xs text-slate-400 mb-1">Tinggi Barang (HC-SR04)</p>
+            <p class="text-2xl font-mono font-semibold text-white tabular-nums">
+              <span id="valTinggi">0.0</span
+              ><span class="text-sm text-slate-400 ml-1">cm</span>
+            </p>
+            <p class="text-[11px] text-slate-500 mt-2">
+              Standar: 8.0 - 12.0 cm
+            </p>
+          </div>
+          <div class="sensor-card p-5 rounded-xl">
+            <p class="text-xs text-slate-400 mb-1">Kecerahan Kemasan (LDR)</p>
+            <p
+              id="valLdr"
+              class="text-2xl font-mono font-semibold text-white tabular-nums"
+            >
+              0
+            </p>
+            <p class="text-[11px] text-slate-500 mt-2">Standar: 1500 - 3000</p>
+          </div>
+          <div class="sensor-card p-5 rounded-xl flex flex-col justify-center">
+            <p class="text-xs text-slate-400 mb-1">Keputusan QC</p>
+            <p id="valHasil" class="text-xl font-bold uppercase text-slate-300">
+              -
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Log Serial ESP32 -->
+      <div
+        class="dashboard-panel rounded-2xl p-5 sm:p-7 border border-slate-700/80"
+      >
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <div>
+            <p
+              class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1"
+            >
+              Diagnostik perangkat
+            </p>
+            <h2 class="text-xl font-semibold text-white">Serial Monitor</h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Log ESP32 terbaru (maksimal 100 baris)
+            </p>
+          </div>
+          <span
+            id="serialCount"
+            class="rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-mono text-slate-400"
+            >0 baris</span
+          >
+        </div>
+        <div
+          id="serialLogs"
+          class="serial-console h-64 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/90 p-4 font-mono text-xs leading-relaxed text-slate-300 space-y-2"
+          aria-live="polite"
+        >
+          <p id="serialEmpty" class="text-slate-500">Belum ada log serial.</p>
+        </div>
       </div>
     </div>
-
-    <!-- Statistik Barang -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="metric-card text-sky-400 p-5 sm:p-6 rounded-2xl border border-slate-700/80">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Masuk</p>
-        <p id="valMasuk" class="text-4xl font-bold tracking-tight text-white mt-3 tabular-nums">0</p>
-        <p class="text-xs text-slate-500 mt-2">Unit terdeteksi</p>
-      </div>
-      <div class="metric-card text-emerald-400 p-5 sm:p-6 rounded-2xl border border-emerald-800/60">
-        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400/80">Lolos QC (Normal)</p>
-        <p id="valNormal" class="text-4xl font-bold tracking-tight text-emerald-300 mt-3 tabular-nums">0</p>
-        <p class="text-xs text-slate-500 mt-2">Produk sesuai standar</p>
-      </div>
-      <div class="metric-card text-rose-400 p-5 sm:p-6 rounded-2xl border border-rose-800/60">
-        <p class="text-xs font-semibold uppercase tracking-wider text-rose-400/80">Gagal QC (Reject)</p>
-        <p id="valReject" class="text-4xl font-bold tracking-tight text-rose-300 mt-3 tabular-nums">0</p>
-        <p class="text-xs text-slate-500 mt-2">Produk di luar standar</p>
-      </div>
-    </div>
-
-    <!-- Detail Pembacaan Sensor Terakhir -->
-    <div class="dashboard-panel rounded-2xl p-5 sm:p-7 border border-slate-700/80">
-      <div class="flex items-center justify-between gap-3 mb-5">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Pembacaan real-time</p>
-          <h2 class="text-xl font-semibold text-white">Telemetri Barang Terakhir</h2>
-        </div>
-        <span class="hidden sm:inline-flex items-center gap-2 rounded-full border border-sky-900/70 bg-sky-950/50 px-3 py-1.5 text-xs text-sky-300">
-          <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span> Sensor
-        </span>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
-        <div class="sensor-card p-5 rounded-xl">
-          <p class="text-xs text-slate-400 mb-1">Tinggi Barang (HC-SR04)</p>
-          <p class="text-2xl font-mono font-semibold text-white tabular-nums"><span id="valTinggi">0.0</span><span class="text-sm text-slate-400 ml-1">cm</span></p>
-          <p class="text-[11px] text-slate-500 mt-2">Standar: 8.0 - 12.0 cm</p>
-        </div>
-        <div class="sensor-card p-5 rounded-xl">
-          <p class="text-xs text-slate-400 mb-1">Kecerahan Kemasan (LDR)</p>
-          <p id="valLdr" class="text-2xl font-mono font-semibold text-white tabular-nums">0</p>
-          <p class="text-[11px] text-slate-500 mt-2">Standar: 1500 - 3000</p>
-        </div>
-        <div class="sensor-card p-5 rounded-xl flex flex-col justify-center">
-          <p class="text-xs text-slate-400 mb-1">Keputusan QC</p>
-          <p id="valHasil" class="text-xl font-bold uppercase text-slate-300">-</p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Log Serial ESP32 -->
-    <div class="dashboard-panel rounded-2xl p-5 sm:p-7 border border-slate-700/80">
-      <div class="flex items-center justify-between gap-3 mb-5">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Diagnostik perangkat</p>
-          <h2 class="text-xl font-semibold text-white">Serial Monitor</h2>
-          <p class="text-xs text-slate-400 mt-1">Log ESP32 terbaru (maksimal 100 baris)</p>
-        </div>
-        <span id="serialCount" class="rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-mono text-slate-400">0 baris</span>
-      </div>
-      <div id="serialLogs" class="serial-console h-64 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/90 p-4 font-mono text-xs leading-relaxed text-slate-300 space-y-2" aria-live="polite">
-        <p id="serialEmpty" class="text-slate-500">Belum ada log serial.</p>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    let currentState = "on";
-    const serialEntries = [];
-    const serialEntryKeys = new Set();
-
-    function appendSerialLog(entry) {
-      const key = `${entry.time}|${entry.message}`;
-      if (serialEntryKeys.has(key)) return;
-
-      serialEntryKeys.add(key);
-      serialEntries.push(entry);
-      if (serialEntries.length > 100) {
-        const oldest = serialEntries.shift();
-        serialEntryKeys.delete(`${oldest.time}|${oldest.message}`);
-      }
-
-      const container = document.getElementById("serialLogs");
-      container.replaceChildren();
-      if (serialEntries.length === 0) {
-        const empty = document.createElement("p");
-        empty.className = "text-slate-500";
-        empty.textContent = "Belum ada log serial.";
-        container.appendChild(empty);
-      } else {
-        for (const log of serialEntries) {
-          const row = document.createElement("p");
-          const time = document.createElement("span");
-          time.className = "text-slate-500 mr-3";
-          time.textContent = new Date(log.time).toLocaleTimeString("id-ID");
-          row.append(time, document.createTextNode(log.message));
-          container.appendChild(row);
-        }
-      }
-      document.getElementById("serialCount").textContent = `${serialEntries.length} baris`;
-      container.scrollTop = container.scrollHeight;
-    }
-
-    function updateDataUI(d) {
-      document.getElementById("valMasuk").textContent = d.masuk ?? 0;
-      document.getElementById("valNormal").textContent = d.normal ?? 0;
-      document.getElementById("valReject").textContent = d.reject ?? 0;
-      document.getElementById("valTinggi").textContent = (d.tinggi ?? 0).toFixed(1);
-      document.getElementById("valLdr").textContent = d.ldr ?? 0;
-
-      const hasilEl = document.getElementById("valHasil");
-      const hasil = (d.hasil || "-").toLowerCase();
-      hasilEl.textContent = hasil;
-      hasilEl.className = "text-xl font-bold uppercase " + (
-        hasil === "normal" ? "text-emerald-400" :
-        hasil === "reject" ? "text-rose-400" : "text-slate-300"
-      );
-    }
-
-    function updateStatusUI(s) {
-      currentState = s.state || "off";
-      const badge = document.getElementById("statusBadge");
-      badge.textContent = currentState;
-      badge.className = "font-bold uppercase " + (currentState === "on" ? "text-emerald-400" : "text-rose-400");
-
-      const mqttConnected = s.mqtt_connected === true;
-      const mqttDot = document.getElementById("espMqttDot");
-      const mqttText = document.getElementById("espMqttText");
-      mqttDot.className = "h-3 w-3 rounded-full " + (mqttConnected ? "bg-emerald-500" : "bg-rose-500");
-      mqttText.textContent = mqttConnected ? "ESP MQTT: Terhubung" : "ESP MQTT: Terputus";
-      mqttText.className = "text-sm " + (mqttConnected ? "text-emerald-400" : "text-rose-400");
-    }
-
-    async function sendControl(state) {
-      try {
-        await fetch("/api/control", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ state })
-        });
-      } catch (err) {
-        console.error("Gagal mengirim perintah:", err);
-      }
-    }
-
-    // Ambil data awal
-    fetch("/api/state")
-      .then(r => r.json())
-      .then(res => {
-        if (res.data) updateDataUI(res.data);
-        if (res.status) updateStatusUI(res.status);
-        if (Array.isArray(res.serial)) res.serial.forEach(appendSerialLog);
-      });
-
-    // Dengarkan stream SSE dari Fiber v3
-    const evtSource = new EventSource("/events");
-    evtSource.onopen = () => {
-      document.getElementById("connDot").className = "h-3 w-3 rounded-full bg-emerald-500";
-      document.getElementById("connText").textContent = "Live (SSE Terhubung)";
-    };
-    evtSource.onerror = () => {
-      document.getElementById("connDot").className = "h-3 w-3 rounded-full bg-rose-500";
-      document.getElementById("connText").textContent = "Terputus, mencoba ulang...";
-    };
-    evtSource.addEventListener("data", (e) => updateDataUI(JSON.parse(e.data)));
-    evtSource.addEventListener("status", (e) => updateStatusUI(JSON.parse(e.data)));
-    evtSource.addEventListener("serial", (e) => appendSerialLog(JSON.parse(e.data)));
-  </script>
-</body>
+  </body>
 </html>
