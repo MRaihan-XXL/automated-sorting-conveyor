@@ -5,75 +5,210 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Smart Conveyor QC Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(14, 165, 233, .12), transparent 34rem),
+        radial-gradient(ellipse at 100% 35%, rgba(16, 185, 129, .07), transparent 30rem),
+        #020617;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      background-image: linear-gradient(rgba(148, 163, 184, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, .035) 1px, transparent 1px);
+      background-size: 40px 40px;
+      content: "";
+      mask-image: linear-gradient(to bottom, black, transparent 85%);
+      pointer-events: none;
+    }
+
+    body > div {
+      position: relative;
+      z-index: 1;
+    }
+
+    .dashboard-panel {
+      background: linear-gradient(145deg, rgba(30, 41, 59, .94), rgba(15, 23, 42, .94));
+      box-shadow: 0 18px 45px rgba(0, 0, 0, .18), inset 0 1px rgba(255, 255, 255, .035);
+      transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+
+    .dashboard-panel:hover {
+      border-color: rgba(100, 116, 139, .75);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, .24), inset 0 1px rgba(255, 255, 255, .045);
+    }
+
+    .metric-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(30, 41, 59, .96), rgba(15, 23, 42, .92));
+      box-shadow: 0 14px 35px rgba(0, 0, 0, .16), inset 0 1px rgba(255, 255, 255, .035);
+      transition: transform .2s ease, border-color .2s ease;
+    }
+
+    .metric-card::after {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 5rem;
+      height: 5rem;
+      border-radius: 9999px;
+      background: currentColor;
+      content: "";
+      filter: blur(40px);
+      opacity: .09;
+      pointer-events: none;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(148, 163, 184, .55);
+    }
+
+    .sensor-card {
+      border: 1px solid rgba(51, 65, 85, .7);
+      background: rgba(2, 6, 23, .42);
+      transition: border-color .2s ease, background .2s ease;
+    }
+
+    .sensor-card:hover {
+      border-color: rgba(56, 189, 248, .35);
+      background: rgba(2, 6, 23, .62);
+    }
+
+    .connection-dot {
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .control-button {
+      box-shadow: inset 0 1px rgba(255, 255, 255, .14), 0 8px 18px rgba(0, 0, 0, .18);
+    }
+
+    .control-button:focus-visible {
+      outline: 2px solid #e2e8f0;
+      outline-offset: 3px;
+    }
+
+    .serial-console {
+      scrollbar-color: #334155 #020617;
+      scrollbar-width: thin;
+    }
+
+    .serial-console::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .serial-console::-webkit-scrollbar-thumb {
+      border: 2px solid #020617;
+      border-radius: 9999px;
+      background: #334155;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen p-6">
-  <div class="max-w-4xl mx-auto space-y-6">
+<body class="bg-slate-900 text-slate-100 min-h-screen px-4 py-6 sm:px-6 sm:py-10">
+  <div class="max-w-5xl mx-auto space-y-6 sm:space-y-8">
     <!-- Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-700 pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-b border-slate-700/70 pb-5">
       <div>
-        <h1 class="text-2xl font-bold text-white">Smart Conveyor QC</h1>
-        <p class="text-sm text-slate-400">Prefix Topik: <code class="text-sky-400">conveyortesst</code></p>
+        <p class="text-xs font-semibold uppercase tracking-[.22em] text-sky-400 mb-2">Industrial quality control</p>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">Smart Conveyor <span class="text-sky-400">QC</span></h1>
+        <p class="text-sm text-slate-400 mt-2">Prefix Topik: <code class="rounded-md border border-slate-700 bg-slate-900/80 px-2 py-1 text-sky-300">conveyortesst</code></p>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="connDot" class="h-3 w-3 rounded-full bg-amber-500"></span>
-        <span id="connText" class="text-sm text-slate-300">Menghubungkan SSE...</span>
-        <span class="text-slate-600">|</span>
-        <span id="espMqttDot" class="h-3 w-3 rounded-full bg-amber-500"></span>
-        <span id="espMqttText" class="text-sm text-slate-300">ESP MQTT: Mengecek...</span>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl border border-slate-800 bg-slate-900/70 px-4 py-3 shadow-lg">
+        <div class="flex items-center gap-2">
+          <span id="connDot" class="connection-dot h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+          <span id="connText" class="text-xs sm:text-sm text-slate-300">Menghubungkan SSE...</span>
+        </div>
+        <span class="hidden sm:block h-5 w-px bg-slate-700"></span>
+        <div class="flex items-center gap-2">
+          <span id="espMqttDot" class="connection-dot h-2.5 w-2.5 rounded-full bg-amber-500"></span>
+          <span id="espMqttText" class="text-xs sm:text-sm text-slate-300">ESP MQTT: Mengecek...</span>
+        </div>
       </div>
     </div>
 
     <!-- Panel Kontrol Conveyor -->
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700 shadow-lg">
+    <div class="dashboard-panel rounded-2xl p-5 sm:p-7 border border-slate-700/80">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h2 class="text-lg font-semibold">Kontrol Penggerak Conveyor</h2>
-          <p class="text-xs text-slate-400">Status ESP32 saat ini: <span id="statusBadge" class="font-bold uppercase text-amber-400">-</span></p>
+          <p class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Pengoperasian</p>
+          <h2 class="text-xl font-semibold text-white">Kontrol Penggerak Conveyor</h2>
+          <p class="text-sm text-slate-400 mt-2">Status ESP32 saat ini: <span id="statusBadge" class="font-bold uppercase text-amber-400">-</span></p>
         </div>
-        <div class="flex gap-3">
-          <button onclick="sendControl('on')" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-semibold transition">
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="sendControl('on')" class="control-button px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[.98] font-semibold transition">
             START (ON)
           </button>
-          <button onclick="sendControl('off')" class="px-5 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 font-semibold transition">
+          <button onclick="sendControl('off')" class="control-button px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[.98] font-semibold transition">
             STOP (OFF)
           </button>
         </div>
       </div>
 
-      <p class="text-sm text-slate-400">Info kecepatan stepper: <span class="font-mono font-semibold text-sky-400">800 langkah/detik tetap</span></p>
+      <div class="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-slate-700/70 pt-4 text-sm text-slate-400">
+        <span class="text-slate-500">Kecepatan stepper</span>
+        <span class="font-mono font-semibold text-sky-300">800 langkah/detik</span>
+        <span class="rounded-full border border-slate-700 bg-slate-900/70 px-2 py-0.5 text-[10px] uppercase tracking-wider text-slate-500">Tetap</span>
+      </div>
     </div>
 
     <!-- Statistik Barang -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
-        <p class="text-sm text-slate-400">Total Masuk</p>
-        <p id="valMasuk" class="text-3xl font-bold mt-1">0</p>
+      <div class="metric-card text-sky-400 p-5 sm:p-6 rounded-2xl border border-slate-700/80">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Masuk</p>
+        <p id="valMasuk" class="text-4xl font-bold tracking-tight text-white mt-3 tabular-nums">0</p>
+        <p class="text-xs text-slate-500 mt-2">Unit terdeteksi</p>
       </div>
-      <div class="bg-slate-800 p-5 rounded-xl border border-emerald-800/60">
-        <p class="text-sm text-emerald-400">Lolos QC (Normal)</p>
-        <p id="valNormal" class="text-3xl font-bold text-emerald-400 mt-1">0</p>
+      <div class="metric-card text-emerald-400 p-5 sm:p-6 rounded-2xl border border-emerald-800/60">
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400/80">Lolos QC (Normal)</p>
+        <p id="valNormal" class="text-4xl font-bold tracking-tight text-emerald-300 mt-3 tabular-nums">0</p>
+        <p class="text-xs text-slate-500 mt-2">Produk sesuai standar</p>
       </div>
-      <div class="bg-slate-800 p-5 rounded-xl border border-rose-800/60">
-        <p class="text-sm text-rose-400">Gagal QC (Reject)</p>
-        <p id="valReject" class="text-3xl font-bold text-rose-400 mt-1">0</p>
+      <div class="metric-card text-rose-400 p-5 sm:p-6 rounded-2xl border border-rose-800/60">
+        <p class="text-xs font-semibold uppercase tracking-wider text-rose-400/80">Gagal QC (Reject)</p>
+        <p id="valReject" class="text-4xl font-bold tracking-tight text-rose-300 mt-3 tabular-nums">0</p>
+        <p class="text-xs text-slate-500 mt-2">Produk di luar standar</p>
       </div>
     </div>
 
     <!-- Detail Pembacaan Sensor Terakhir -->
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
-      <h2 class="text-lg font-semibold mb-4">Telemetri Barang Terakhir</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center">
-        <div class="bg-slate-900/70 p-4 rounded-lg">
+    <div class="dashboard-panel rounded-2xl p-5 sm:p-7 border border-slate-700/80">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Pembacaan real-time</p>
+          <h2 class="text-xl font-semibold text-white">Telemetri Barang Terakhir</h2>
+        </div>
+        <span class="hidden sm:inline-flex items-center gap-2 rounded-full border border-sky-900/70 bg-sky-950/50 px-3 py-1.5 text-xs text-sky-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span> Sensor
+        </span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+        <div class="sensor-card p-5 rounded-xl">
           <p class="text-xs text-slate-400 mb-1">Tinggi Barang (HC-SR04)</p>
-          <p class="text-xl font-mono font-semibold"><span id="valTinggi">0.0</span> cm</p>
-          <p class="text-[11px] text-slate-500 mt-1">Standar: 8.0 - 12.0 cm</p>
+          <p class="text-2xl font-mono font-semibold text-white tabular-nums"><span id="valTinggi">0.0</span><span class="text-sm text-slate-400 ml-1">cm</span></p>
+          <p class="text-[11px] text-slate-500 mt-2">Standar: 8.0 - 12.0 cm</p>
         </div>
-        <div class="bg-slate-900/70 p-4 rounded-lg">
+        <div class="sensor-card p-5 rounded-xl">
           <p class="text-xs text-slate-400 mb-1">Kecerahan Kemasan (LDR)</p>
-          <p id="valLdr" class="text-xl font-mono font-semibold">0</p>
-          <p class="text-[11px] text-slate-500 mt-1">Standar: 1500 - 3000</p>
+          <p id="valLdr" class="text-2xl font-mono font-semibold text-white tabular-nums">0</p>
+          <p class="text-[11px] text-slate-500 mt-2">Standar: 1500 - 3000</p>
         </div>
-        <div class="bg-slate-900/70 p-4 rounded-lg flex flex-col justify-center">
+        <div class="sensor-card p-5 rounded-xl flex flex-col justify-center">
           <p class="text-xs text-slate-400 mb-1">Keputusan QC</p>
           <p id="valHasil" class="text-xl font-bold uppercase text-slate-300">-</p>
         </div>
@@ -81,15 +216,16 @@
     </div>
 
     <!-- Log Serial ESP32 -->
-    <div class="bg-slate-800 rounded-xl p-6 border border-slate-700">
-      <div class="flex items-center justify-between gap-3 mb-4">
+    <div class="dashboard-panel rounded-2xl p-5 sm:p-7 border border-slate-700/80">
+      <div class="flex items-center justify-between gap-3 mb-5">
         <div>
-          <h2 class="text-lg font-semibold">Serial Monitor</h2>
-          <p class="text-xs text-slate-400">Log ESP32 terbaru (maksimal 100 baris)</p>
+          <p class="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-1">Diagnostik perangkat</p>
+          <h2 class="text-xl font-semibold text-white">Serial Monitor</h2>
+          <p class="text-xs text-slate-400 mt-1">Log ESP32 terbaru (maksimal 100 baris)</p>
         </div>
-        <span id="serialCount" class="text-xs text-slate-400">0 baris</span>
+        <span id="serialCount" class="rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-mono text-slate-400">0 baris</span>
       </div>
-      <div id="serialLogs" class="h-64 overflow-y-auto rounded-lg bg-slate-950 p-4 font-mono text-xs text-slate-300 space-y-2" aria-live="polite">
+      <div id="serialLogs" class="serial-console h-64 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/90 p-4 font-mono text-xs leading-relaxed text-slate-300 space-y-2" aria-live="polite">
         <p id="serialEmpty" class="text-slate-500">Belum ada log serial.</p>
       </div>
     </div>
