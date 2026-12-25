@@ -195,3 +195,5 @@ This is a course prototype. Review these points before any real use:
 - Add a hardware emergency stop and a publish timeout in the Go server.
 - Add unit tests for the HTTP handlers and payload validation.
 - Add a license if the team wants to publish reuse terms.
+
+Link Laporan : <https://docs.google.com/document/d/1T7DRrPrXE0nCBPDcrX7IGKnc_rQSDms3>
