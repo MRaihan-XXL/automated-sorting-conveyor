@@ -1,0 +1,3 @@
+# SQLite is no longer used. Keep local MySQL credentials out of Git if needed.
+config/database.local.json
+.env

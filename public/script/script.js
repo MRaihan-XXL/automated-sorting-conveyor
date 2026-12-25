@@ -77,24 +77,37 @@ function updateStatusUI(s) {
 
 async function sendControl(state) {
   try {
-    await fetch("/api/control", {
+    const response = await fetch("/api/control", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ state }),
     });
+    if (response.status === 401) window.location.href = "/login";
   } catch (err) {
     console.error("Gagal mengirim perintah:", err);
   }
 }
 
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  await fetch("/api/logout", { method: "POST" });
+  window.location.href = "/login";
+});
+
 // Ambil data awal
 fetch("/api/state")
-  .then((r) => r.json())
+  .then((r) => {
+    if (r.status === 401) {
+      window.location.href = "/login";
+      throw new Error("Belum login");
+    }
+    return r.json();
+  })
   .then((res) => {
     if (res.data) updateDataUI(res.data);
     if (res.status) updateStatusUI(res.status);
     if (Array.isArray(res.serial)) res.serial.forEach(appendSerialLog);
-  });
+  })
+  .catch((err) => console.error(err));
 
 // Dengarkan stream SSE dari Fiber v3
 const evtSource = new EventSource("/events");

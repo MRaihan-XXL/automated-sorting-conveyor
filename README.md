@@ -53,10 +53,33 @@ and server contract).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/` | Static web UI from `public/` |
+| `GET` | `/login` | Login page |
+| `POST` | `/api/login` | Create a dashboard session |
+| `POST` | `/api/logout` | End the dashboard session |
+| `GET` | `/` | Protected static web UI from `public/` |
 | `GET` | `/api/state` | Current data, status and last 100 serial log lines |
 | `POST` | `/api/control` | Body `{"state":"on"}` or `{"state":"off"}`. Any other value is treated as `off`. |
 | `GET` | `/events` | SSE stream with `data`, `status` and `serial` events |
+
+## Login
+
+Open `http://localhost:3000/login`. A local `.env` file is used for database
+and dashboard credentials. Copy `.env.example` to `.env`, then adjust the
+values:
+
+```dotenv
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=smart_conveyor
+
+CONVEYOR_USER=admin
+CONVEYOR_PASSWORD=password_aman
+```
+
+The default `.env` credentials are `admin` / `admin123`. Environment variables
+set directly in the shell take precedence over values in `.env`.
 
 ## Hardware
 
@@ -78,7 +101,38 @@ QC thresholds are compile-time constants in `smart-conveyor.ino`:
 
 - ESP32 Arduino framework, `PubSubClient`, `ArduinoJson` (v6.x), `AccelStepper`
 - Go, Fiber v3, Eclipse Paho MQTT Go client
+- MySQL and bcrypt
 - Vanilla HTML/CSS/JavaScript, SSE
+
+## Database and application modules
+
+The server stores credentials and operational history in MySQL database
+`smart_conveyor`. Database settings are in `config/database.json` and can be
+overridden with `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME`.
+The application attempts to create the configured database when MySQL's
+configured account has permission.
+
+The Go code is separated into modules:
+
+- `main.go` - application startup
+- `types.go` - MQTT topics and payload types
+- `hub.go` - live state and SSE broadcaster
+- `database.go` - MySQL schema and data access
+- `auth.go` - login, logout and authentication middleware
+- `mqtt.go` - MQTT subscriptions
+- `server.go` - HTTP routes and server
+
+Passwords are stored as bcrypt hashes. The default `admin` / `admin123`
+credentials are inserted on first startup and can be changed with
+`CONVEYOR_USER` and `CONVEYOR_PASSWORD`.
+
+When conveyor control is set to `on`, a conveyor operating session is started.
+MQTT data received while that session is active is stored in
+`conveyor_readings`. Setting control to `off` closes the session. Protected
+history endpoints are:
+
+- `GET /api/sessions`
+- `GET /api/sessions/:id/readings`
 
 ## Getting started
 
@@ -116,9 +170,9 @@ There are no automated tests in this repository yet. Basic manual checks:
 
 This is a course prototype. Review these points before any real use:
 
-- **No authentication on `/api/control`.** Any client that can reach the
-  server can start or stop the conveyor. CORS is enabled with the default
-  permissive policy.
+- **Prototype session authentication.** Dashboard routes and APIs are protected
+  by an in-memory session cookie. Sessions are lost when the server restarts;
+  use a persistent/session store and HTTPS for production.
 - **Public, unauthenticated MQTT broker.** The firmware and server use
   `broker.hivemq.com` on plain TCP port 1883 with a shared topic prefix. Any
   third party can publish to the same topics. Use a private broker with

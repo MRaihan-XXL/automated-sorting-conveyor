@@ -48,8 +48,8 @@ const float STEPPER_SPEED = 800.0;  // langkah/detik
 
 // ====== Parameter QC (sesuaikan saat kalibrasi) ======
 const float SENSOR_HEIGHT_CM = 30.0;  // jarak sensor ke permukaan belt
-const float TINGGI_MIN_CM    = 8.0;   // tinggi barang standar
-const float TINGGI_MAX_CM    = 12.0;
+const float TINGGI_MIN_CM    = 14.0;  // tinggi barang standar
+const float TINGGI_MAX_CM    = 16.0;
 const int   LDR_MIN          = 1500;  // rentang kecerahan yang dianggap sesuai (0-4095)
 const int   LDR_MAX          = 3000;
 
